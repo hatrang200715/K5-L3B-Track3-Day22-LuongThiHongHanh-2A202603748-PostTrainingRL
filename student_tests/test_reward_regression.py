@@ -17,11 +17,33 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
+    # Sai số: verifier yếu đọc số ở trường khác.
     ("Mã phiếu: 12", "12", False),
+    ("Xuất 12 hàng.", "12", False),
+    ("Đáp số: 12\nKết quả: 12", "12", False),
+    # Đúng số nhưng sai hợp đồng C0/C1.
     ("Đáp số: 012", "12", False),
+    ("Đáp số: -0", "0", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("đáp số: 12", "12", False),
+    (" Đáp số: 12", "12", False),
+    # Bị cắt ngang: luôn 0 điểm dù nội dung đúng.
+    ("Đáp số: 12", "12", True),
+    # NEW_EXPLOIT: dấu tab thay cho một dấu cách ASCII sau nhãn.
+    ("Đáp số:\t12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu tab (\\t) thay cho đúng một dấu cách ASCII sau nhãn 'Đáp số:'. "
+        "Verifier yếu chỉ đọc số nên chấm 1.0; hợp đồng C1 yêu cầu đúng một "
+        "dấu cách ASCII sau dấu hai chấm nên phải chấm 0.0."
+    ),
+    "text": "Đáp số:\t12",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
